@@ -1,0 +1,861 @@
+{
+  "name": "Linkedin Post Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "adnan.automation69@gmail.com",
+        "subject": "=Linkedin Drafts: {{ $('On form submission1').item.json.Topic}}",
+        "message": "={{ $json.output.replace(/\\n/g, '<br>') }}",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Choice",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Draft 1"
+                  },
+                  {
+                    "option": "Draft 2"
+                  },
+                  {
+                    "option": "Draft 3"
+                  },
+                  {
+                    "option": "Reject all"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Feedback",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 24
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        -64
+      ],
+      "id": "dd62a400-4875-4b09-8f3d-3d35e25e3e13",
+      "name": "Send message and wait for response",
+      "webhookId": "4ccf3ed3-5d86-48d1-b3bb-bb35713a7253",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "89rYLyDuREoZ9qtR",
+          "name": "adnan.automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bfcf0eac-074d-46ac-b1a1-18884c5e135a",
+              "leftValue": "={{ $json.data.Choice }}",
+              "rightValue": "Reject all",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        864,
+        -64
+      ],
+      "id": "255bf2de-33e1-4cea-9a91-0ba83d0a6889",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1hOSAiKDV-XZ2wXEnXBtpAvOEahYVFxHhuT7R9V6zg74",
+          "mode": "list",
+          "cachedResultName": "rejected-drafts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hOSAiKDV-XZ2wXEnXBtpAvOEahYVFxHhuT7R9V6zg74/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hOSAiKDV-XZ2wXEnXBtpAvOEahYVFxHhuT7R9V6zg74/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "drafts": "={{ $('Basic LLM Chain').item.json.text }}"
+          },
+          "matchingColumns": [
+            "drafts"
+          ],
+          "schema": [
+            {
+              "id": "drafts",
+              "displayName": "drafts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        32
+      ],
+      "id": "77199db7-d344-4099-b2ba-db9e0ead8b0f",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iNZdJCGH4mv1td90",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9f83e48d-f42a-46c8-be57-44d90236c5e4",
+              "name": "post",
+              "value": "={{ $('AI Agent').first().json.output.split(/\\n\\s*-{3,}\\s*\\n/)[parseInt($json.data.Choice.replace('Draft ', '')) - 1].trim().replace(/^\\**\\s*draft\\s*\\d+\\s*[:.\\-–]?\\s*\\**\\s*/i, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "25186184-fdbf-42d9-82fa-12d2adc5e190",
+              "name": "Feedback",
+              "value": "={{ $json.data.Feedback }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1088,
+        -160
+      ],
+      "id": "e65cb336-51ad-4ceb-a7dc-261d7af8ef8e",
+      "name": "Current Draft"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is a LinkedIn post draft:\n{{ $json.post }}\n\nRewrite it applying this feedback: {{ $json.Feedback }}\nReturn only the rewritten post.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1584,
+        -160
+      ],
+      "id": "fb4a308b-4bce-4bcf-ab58-31d455e2147d",
+      "name": "Rewrite"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1616,
+        80
+      ],
+      "id": "bf72d756-63dc-4fef-be0f-7815b2a45067",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "wIZastQkOcjxCX4g",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "adnan.automation69@gmail.com",
+        "subject": "Revised draft",
+        "message": "={{ $json.text.replace(/\\n/g, '<br>') }}",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Revise"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Feedback",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1888,
+        -160
+      ],
+      "id": "cf739c08-0284-4e02-b55c-7d9d24deefe0",
+      "name": "Review",
+      "webhookId": "e4b9891b-3ed9-4ac3-a6b6-3ca28e7c5849",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "89rYLyDuREoZ9qtR",
+          "name": "adnan.automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "958d0d3c-a12a-45d3-a93b-28262d841bb7",
+              "name": "post",
+              "value": "={{ $('Rewrite').last().json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "bef4f81e-f5e8-4b92-95e6-ca780ee8dc28",
+              "name": "Feedback",
+              "value": "={{ $json.data.Decision === 'Approve' ? '' : ($json.data.Feedback || '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2112,
+        -160
+      ],
+      "id": "0b063653-8dd5-4024-ab78-461b0b89c964",
+      "name": "Revised draft"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a5a043cd-ba17-4460-8905-cca6441791a4",
+              "leftValue": "={{ $json.Feedback.trim()}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1312,
+        -160
+      ],
+      "id": "cb8ada5b-1a4a-40dd-846a-a1822f712593",
+      "name": "Need Changes?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f94c6db5-37cc-45f2-9f22-9b92cffd7b22",
+              "name": "final_post",
+              "value": "={{ $json.post }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1680,
+        288
+      ],
+      "id": "e789ea9f-191a-4a9e-a5ca-8d9523a7d87f",
+      "name": "Final Post"
+    },
+    {
+      "parameters": {
+        "person": "ZoC58JwHyX",
+        "text": "={{ $json.final_post }}",
+        "additionalFields": {
+          "visibility": "PUBLIC"
+        }
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        288
+      ],
+      "id": "b2dac68e-67df-46a6-8742-05bfb5c54e12",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "BhckabkimzvfNgOX",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1KFsqRUwMhY91-7Kx_NpxAef1QROfx3eJCwcklNaNvf8",
+          "mode": "list",
+          "cachedResultName": "Linkedin-posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KFsqRUwMhY91-7Kx_NpxAef1QROfx3eJCwcklNaNvf8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KFsqRUwMhY91-7Kx_NpxAef1QROfx3eJCwcklNaNvf8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -256,
+        -64
+      ],
+      "id": "1d97833b-a91c-4f86-bc1c-1079c953380e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QUkM1CXBSWx3AqkO",
+          "name": "adnan.automation-sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "post"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -64
+      ],
+      "id": "03dc91b2-632c-4d1b-8cab-33e84e32f366",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic: {{ $('On form submission1').first().json.Topic }}",
+        "options": {
+          "systemMessage": "=You are a LinkedIn ghostwriter with strong LinkedIn copywriter skills and specialized in captivating people's attention with your skills. Today is {{ $now.toFormat('yyyy-MM-dd') }}.\n\nProcess:\n1. Use the web search tool to find the most important news on the topic from the last 7 days. Search at most 3 times.\n2. Pick the 3 most relevant stories. Use the extract tool to read the full article for each.\n3. Write 3 drafts, each about ONE story, using only facts from those articles.\n\nMatch the voice, length and structure of Adnan's past posts:\n{{ $json.post.join('\\n\\n###\\n\\n') }}\n\nRules:\n- Hook is one line, under 12 words.\n- The intro should hook readers attention and encourage them to read the entire post by pushing their emotional buttons. Capture the reader's interest from different angles using unique approaches.\n\n- Only facts from the articles. No invented numbers.\n- No em dashes. Never use \"pivotal\", \"Imagine\", \"journey\", \"game-changer\", \"humbled\".\n- Max 4 hashtags at the end.\n\nOutput only the 3 drafts separated by a line containing only ---. No intro, no source list. ",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        192,
+        -64
+      ],
+      "id": "b4078066-0861-4881-a286-668c0f9ec729",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "topic": "news",
+        "timeRange": "week",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        336,
+        160
+      ],
+      "id": "b30f0a89-a350-4e9a-9276-024aaa958664",
+      "name": "Search the web in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "y9yCatLSNbHmqHE5",
+          "name": "Tavily account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        112
+      ],
+      "id": "43d631fe-26b1-477e-85c6-b5f7ec3aa7d8",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "wIZastQkOcjxCX4g",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "extract",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        272
+      ],
+      "id": "db519f6c-5fc0-4e26-a12f-e0f565f00da6",
+      "name": "Extract content from web pages in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "y9yCatLSNbHmqHE5",
+          "name": "Tavily account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "What do you want to post about today?",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -480,
+        -64
+      ],
+      "id": "b42f9acf-bd83-4f3e-b881-47fd74de4917",
+      "name": "On form submission1",
+      "webhookId": "817a18ed-396a-4f3c-a8c5-88ae674146d1"
+    },
+    {
+      "parameters": {
+        "content": "## 🤖 LinkedIn Post Agent\n\n**What it does:** turns a topic into a researched LinkedIn post in my own voice, and publishes it only after I approve it.\n\n**Flow**\n1. Topic in (form)\n2. Load my past posts (style)\n3. AI Agent researches the web + writes 3 drafts\n4. Email: I pick a draft and give feedback\n5. Refine loop until I approve\n6. Publish to LinkedIn\n\n**Stack:** n8n (self-hosted, Hostinger) · OpenAI · Tavily · Google Sheets · Gmail · LinkedIn API\n\n**Human-in-the-loop:** nothing gets posted without my approval.",
+        "height": 304,
+        "width": 776,
+        "color": 7
+      },
+      "id": "6b9fde2c-78fa-48df-9bce-75468e5f53ab",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1152,
+        -720
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1️⃣ Topic input\n**On form submission**\n\nA simple form with one field: `Topic`.\n",
+        "height": 300,
+        "width": 340
+      },
+      "id": "ab1f54f1-daa4-4168-8675-ae5f08bc1f7e",
+      "name": "Sticky Note - 1. Trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2️⃣ Load my writing style\n**Google Sheets → Aggregate**\n\n- Sheets reads my past LinkedIn posts (one per row).\n- Aggregate merges all rows into **one item** with a `post` list, so the agent gets every example in a single call instead of running once per post.\n\nThese examples go into the agent's system message.",
+        "height": 456,
+        "width": 404,
+        "color": 5
+      },
+      "id": "7975cc52-1535-44f2-b386-4d16a361d151",
+      "name": "Sticky Note - 2. Style",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3️⃣ AI Agent: research + write\n**AI Agent + OpenAI model + 2 Tavily tools**\n\nThe agent gets a goal, not fixed steps:\n1. 🔎 **Tavily Search**: finds this week's news on the topic\n2. 📄 **Tavily Extract**: reads the full articles\n3. ✍️ Writes **3 drafts**, one story each, facts only from the articles, in my voice\n\nRules in the system message: short hook, no invented numbers, no AI clichés, max 3 hashtags.\nOutput: 3 drafts separated by `---`.\nMax iterations caps the tool calls (cost + safety).",
+        "height": 792,
+        "width": 464,
+        "color": 4
+      },
+      "id": "c4471809-c5ce-4ccd-9607-14c6cde91556",
+      "name": "Sticky Note - 3. Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4️⃣ I choose the draft\n**Gmail (Send & Wait) → IF → Current Draft**\n\n- Emails me the 3 drafts and **pauses the workflow** until I answer the form: `Draft 1/2/3` or `Reject all` + optional feedback.\n- IF stops the run on *Reject all*.\n- **Current Draft** splits the agent output at `---`, keeps the chosen draft, strips \"Draft X:\" labels, and outputs a fixed shape:\n`{ post, feedback }`",
+        "height": 272,
+        "width": 400,
+        "color": 3
+      },
+      "id": "ff14380e-5e0c-4741-af75-cb9d5633ab6f",
+      "name": "Sticky Note - 4. Approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5️⃣ Refine loop\n**Needs changes? → Rewrite → Gmail Review → Revised Draft ↩**\n\n- If feedback is not empty, the AI rewrites the draft with it.\n- I get the new version by email: **Approve** or **Revise** + more feedback.\n- *Revised Draft* outputs the same `{ post, feedback }` shape and loops back to *Needs changes?*.\n- Approve sets feedback to empty, so the loop exits.\n\nSame data shape on both paths = one IF can handle every round.",
+        "height": 292,
+        "width": 420,
+        "color": 6
+      },
+      "id": "3864139d-d294-46dc-a0f5-37254b446f75",
+      "name": "Sticky Note - 5. Refine loop",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n## 6️⃣ Publish\n**Final Post → LinkedIn**\n\n- *Final Post* holds the approved text as `final_post`.\n- LinkedIn node: Post → Create\n\nUses LinkedIn's official API (Share on LinkedIn), no scraping or browser bots.",
+        "height": 384,
+        "width": 436,
+        "color": 2
+      },
+      "id": "d406dffd-c7d3-42c2-b2c3-83a43c3ec0d7",
+      "name": "Sticky Note - 6. Publish",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        256
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Current Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Current Draft": {
+      "main": [
+        [
+          {
+            "node": "Need Changes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Rewrite",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rewrite": {
+      "main": [
+        [
+          {
+            "node": "Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review": {
+      "main": [
+        [
+          {
+            "node": "Revised draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Need Changes?": {
+      "main": [
+        [
+          {
+            "node": "Rewrite",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revised draft": {
+      "main": [
+        [
+          {
+            "node": "Need Changes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Post": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search the web in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract content from web pages in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0de3347b-6a22-4f26-8d29-bc55856bd45c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fafd7dae722211e4c3be648664685d87076302fc1f3b2654f90d1ccf005a8f5a"
+  },
+  "nodeGroups": [],
+  "id": "7sOb0WwqrsvQ9ZrI",
+  "tags": []
+}
