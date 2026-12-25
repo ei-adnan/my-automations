@@ -11,7 +11,7 @@ This repo documents how I learn and apply workflow automation and AI agents to p
 
 | Workflow | What it does | Key concepts | Status |
 |----------|--------------|--------------|--------|
-| [🤖 LinkedIn Post Agent](linkedin-agent/) | Researches a topic on the web, writes 3 LinkedIn drafts in my voice, emails them for approval and revisions, then publishes the approved one. | AI Agent, tool use (Tavily), human-in-the-loop, refine loop, OAuth APIs | ✅ Live |
+| [🤖 LinkedIn Post Agent](linkedin%20agent/) | Researches a topic on the web, writes 3 LinkedIn drafts in my voice, emails them for approval and revisions, then publishes the approved one. | AI Agent, tool use (Tavily), human-in-the-loop, refine loop, OAuth APIs | ✅ Live |
 | *More coming soon* | | | 🚧 |
 
 ---
