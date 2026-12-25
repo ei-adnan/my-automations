@@ -4,7 +4,9 @@ An **n8n** workflow that turns a topic into a researched LinkedIn post written i
 
 An AI agent searches the web for this week's news, reads the full articles, and writes three draft posts based on my past writing. I get them by email, pick one, ask for changes as often as I like, and the approved version goes live on LinkedIn through the official API.
 
-![Workflow overview](assets/workflow.png)
+---
+
+![Workflow overview](workflow_ss.png)
 
 ---
 
@@ -20,22 +22,6 @@ An AI agent searches the web for this week's news, reads the full articles, and 
 
 ---
 
-## 🧭 How it works
-
-```mermaid
-flowchart LR
-    A[📝 Topic form] --> B[📊 Load my past posts<br/>Google Sheets + Aggregate]
-    B --> C[🤖 AI Agent<br/>OpenAI]
-    C <--> T1[🔎 Tavily Search]
-    C <--> T2[📄 Tavily Extract]
-    C --> D[📧 Email 3 drafts<br/>Gmail Send & Wait]
-    D -->|Reject all| X[⛔ Stop]
-    D -->|Pick draft + feedback| E{Needs changes?}
-    E -->|yes| F[✍️ AI rewrite]
-    F --> G[📧 Review email<br/>Approve / Revise]
-    G --> E
-    E -->|no| H[🚀 Publish to LinkedIn]
-```
 
 | # | Stage | Nodes | What happens |
 |---|-------|-------|--------------|
@@ -78,23 +64,9 @@ flowchart LR
 - Community node: **Settings → Community nodes → Install** → `@tavily/n8n-nodes-tavily`
 
 ### 2. Import
-Download [`workflow.json`](workflow.json), then in n8n go to **⋯ → Import from File**.
+Download [`Linkedin Post Agent.json`](Linkedin%20Post%20Agent.json), then in n8n go to **⋯ → Import from File**.
 
-### 3. Credentials
-| Credential | Where to get it |
-|------------|-----------------|
-| OpenAI API | platform.openai.com → API keys (add billing credit) |
-| Tavily API | tavily.com dashboard (free tier available) |
-| Google OAuth2 (Sheets + Gmail) | Google Cloud Console → OAuth client (*Web application*), enable the Sheets and Gmail APIs |
-| LinkedIn OAuth2 | linkedin.com/developers → create an app (linked to a Company Page) → add **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect** → add n8n's redirect URL |
-
-### 4. Replace placeholders
-Search the workflow for `YOUR_` and fill in:
-- `YOUR_EMAIL`: where drafts are sent
-- `YOUR_SHEET_ID`: a Google Sheet with a `post` column containing 3–5 of your own LinkedIn posts
-- In the LinkedIn node, select **Post As: Person** and pick your profile
-
-### 5. Run
+### 3. Run
 Activate the workflow, open the form URL, enter a topic, and check your inbox. 📬
 
 ---
@@ -110,5 +82,5 @@ Activate the workflow, open the form URL, enter a topic, and check your inbox. �
 
 ## 👋 About
 
-Built by **Adnan**, a data analyst in Berlin, as my first n8n project, exploring AI agents and human-in-the-loop automation.
-Feedback and ideas welcome: [LinkedIn](https://www.linkedin.com/in/YOUR_PROFILE)
+Built by **Adnan**, a data analyst in Berlin, exploring AI agents and automation.
+Feedback and ideas welcome: [LinkedIn](https://www.linkedin.com/in/a-dnan)
